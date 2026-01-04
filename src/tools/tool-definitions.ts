@@ -36,6 +36,39 @@ export const tools: Tool[] = [
     },
   },
   {
+    name: 'readwise_upload_pdf',
+    description: 'Upload a PDF file from the local filesystem to Readwise Reader. The PDF content is extracted and converted to HTML for storage.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        filePath: {
+          type: 'string',
+          description: 'Absolute path to the PDF file on the local filesystem',
+        },
+        title: {
+          type: 'string',
+          description: 'Title for the document (extracted from PDF metadata if not provided)',
+        },
+        author: {
+          type: 'string',
+          description: 'Author of the document (extracted from PDF metadata if not provided)',
+        },
+        tags: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Tags to add to the document',
+        },
+        location: {
+          type: 'string',
+          enum: ['new', 'later', 'shortlist', 'archive', 'feed'],
+          description: 'Location to save the document (default: new)',
+        },
+      },
+      required: ['filePath'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'readwise_list_documents',
     description: 'List documents from Readwise Reader with optional filtering',
     inputSchema: {

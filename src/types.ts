@@ -28,9 +28,23 @@ export interface ReadwiseDocument {
 export interface CreateDocumentRequest {
   url: string;
   html?: string;
+  title?: string;
+  author?: string;
+  summary?: string;
+  image_url?: string;
+  published_date?: string;
   tags?: string[];
   location?: 'new' | 'later' | 'shortlist' | 'archive' | 'feed';
   category?: 'article' | 'book' | 'tweet' | 'pdf' | 'email' | 'youtube' | 'podcast';
+  should_clean_html?: boolean;
+}
+
+export interface UploadPdfRequest {
+  filePath: string;
+  title?: string;
+  author?: string;
+  tags?: string[];
+  location?: 'new' | 'later' | 'shortlist' | 'archive' | 'feed';
 }
 
 export interface UpdateDocumentRequest {

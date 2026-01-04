@@ -1,8 +1,9 @@
-import { 
-  handleSaveDocument, 
-  handleListDocuments, 
-  handleUpdateDocument, 
-  handleDeleteDocument 
+import {
+  handleSaveDocument,
+  handleListDocuments,
+  handleUpdateDocument,
+  handleDeleteDocument,
+  handleUploadPdf
 } from './document-handlers.js';
 import { handleListTags, handleTopicSearch } from './tag-search-handlers.js';
 import {
@@ -19,7 +20,10 @@ export async function handleToolCall(name: string, args: any) {
   switch (name) {
     case 'readwise_save_document':
       return handleSaveDocument(args);
-      
+
+    case 'readwise_upload_pdf':
+      return handleUploadPdf(args);
+
     case 'readwise_list_documents':
       return handleListDocuments(args);
       

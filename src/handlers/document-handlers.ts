@@ -1,6 +1,7 @@
-import { CreateDocumentRequest, UpdateDocumentRequest, ListDocumentsParams } from '../types.js';
+import { CreateDocumentRequest, UpdateDocumentRequest, ListDocumentsParams, UploadPdfRequest } from '../types.js';
 import { initializeClient } from '../utils/client-init.js';
 import { convertUrlToText, extractTextFromHtml, processContentWithOptions } from '../utils/content-converter.js';
+import { preparePdfForUpload } from '../utils/pdf-converter.js';
 
 export async function handleSaveDocument(args: any) {
   const client = initializeClient();
@@ -311,7 +312,57 @@ export async function handleDeleteDocument(args: any) {
   const response = await client.deleteDocument(id);
 
   let responseText = `Document ${id} deleted successfully!`;
-  
+
+  if (response.messages && response.messages.length > 0) {
+    responseText += '\n\nMessages:\n' + response.messages.map(msg => `${msg.type.toUpperCase()}: ${msg.content}`).join('\n');
+  }
+
+  return {
+    content: [
+      {
+        type: 'text',
+        text: responseText,
+      },
+    ],
+  };
+}
+
+export async function handleUploadPdf(args: any) {
+  const client = initializeClient();
+  const { filePath, title, author, tags, location } = args as UploadPdfRequest;
+
+  // Prepare PDF for upload (read, extract text, convert to HTML)
+  const pdfResult = await preparePdfForUpload(filePath, { title, author });
+
+  // Build the document request with all metadata
+  const documentRequest: CreateDocumentRequest = {
+    url: pdfResult.pseudoUrl,
+    html: pdfResult.html,
+    title: pdfResult.title,
+    author: pdfResult.author,
+    summary: pdfResult.summary,
+    category: 'pdf',
+    tags,
+    location,
+  };
+
+  // Save to Readwise
+  const response = await client.createDocument(documentRequest);
+
+  let responseText = `PDF uploaded successfully!
+ID: ${response.data.id}
+Title: ${pdfResult.title}
+Author: ${pdfResult.author || 'Unknown'}
+Summary: ${pdfResult.summary.substring(0, 100)}${pdfResult.summary.length > 100 ? '...' : ''}
+Pages: ${pdfResult.metadata.pageCount}
+Source file: ${pdfResult.filename}
+Reader URL: ${response.data.url}
+Location: ${response.data.location || 'new'}`;
+
+  if (tags && tags.length > 0) {
+    responseText += `\nTags: ${tags.join(', ')}`;
+  }
+
   if (response.messages && response.messages.length > 0) {
     responseText += '\n\nMessages:\n' + response.messages.map(msg => `${msg.type.toUpperCase()}: ${msg.content}`).join('\n');
   }
